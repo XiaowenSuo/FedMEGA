@@ -1,4 +1,20 @@
-# FedMEGA manuscript code
+# FedMEGA manuscript implementation
+
+Start with [the current analysis and synthetic examples](manuscript/README.md).
+Run these commands from the repository root with R and the openssl R package installed.
+
+~~~sh
+cd manuscript
+Rscript --vanilla demo.R
+Rscript --vanilla check.R
+~~~
+
+The current implementation emulates three sites on one host. It uses an identity working relationship matrix. The examples generate their own data. The older code, scripts and environment directories below document the previous implementation and have separate entry points.
+
+---
+
+
+## Earlier manuscript archive
 
 This repository contains the custom analysis code for the FedMEGA manuscript.
 FedMEGA is a federated mixed-model GWAS framework with two trait-specific

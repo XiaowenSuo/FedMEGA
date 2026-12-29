@@ -1,0 +1,17 @@
+*.rds
+*.RData
+*.Rhistory
+*.tsv
+*.csv
+*.txt
+*.fastGWA*
+*.pdf
+*.png
+*.log
+*.zip
+*.tmp
+.Renviron
+.env
+cache/
+runs/
+report/
