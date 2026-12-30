@@ -1,7 +1,14 @@
-# FedMEGA manuscript implementation
+# FedMEGA
 
-Start with [the current analysis and synthetic examples](manuscript/README.md).
-Run these commands from the repository root with R and the openssl R package installed.
+**Federated genome-wide association testing for binary and quantitative traits**
+
+[Analysis guide](manuscript/README.md) · [Synthetic example](manuscript/demo.R) · [Release notes](CHANGELOG.md) · [License](LICENSE)
+
+FedMEGA estimates a common covariate adjustment from site-level cross-products. The manuscript implementation emulates three sites in one process. It uses an identity working relationship matrix and masks selected sums during association testing.
+
+## Run the synthetic example
+
+Install R and the R package **openssl**. In a terminal at the repository root, run
 
 ~~~sh
 cd manuscript
@@ -9,115 +16,22 @@ Rscript --vanilla demo.R
 Rscript --vanilla check.R
 ~~~
 
-The current implementation emulates three sites on one host. It uses an identity working relationship matrix. The examples generate their own data. The older code, scripts and environment directories below document the previous implementation and have separate entry points.
+The example generates 480 synthetic participants and 73 variants. It compares masked binary P values with plaintext calculations and quantitative results with pooled linear regression. The full check ends with **PASS all checks**. No UK Biobank data or compiler is needed for these R checks.
 
----
+## Manuscript code
 
+| Analysis | Start here |
+| --- | --- |
+| Binary logistic mixed working model | [Safeguarded variance update](manuscript/step2.R) and [association test](manuscript/step3_common.R) |
+| Quantitative traits | [Least squares with a shared projection](manuscript/fit.R) and [BMI workflow](manuscript/bmi/ukb.R) |
+| Pairwise masking | [Aggregation](manuscript/aggregation.R) and [contribution counts](manuscript/test_counts.R) |
+| Global-null calibration | [Generate phenotypes and scan](manuscript/null.R) and [summarize results](manuscript/report.R) |
+| Optional C++ acceleration | [Kernels](manuscript/Rcpp) and [installation notes](manuscript/README.md#optional-compiled-path) |
 
-## Earlier manuscript archive
+The host has access to inputs, mask keys and plaintext binary null-model sums. This implementation evaluates statistical and numerical behavior on one host. It does not provide isolation between institutions or model off-diagonal kinship. With one quantitative observation per participant and identity covariance, only the total variance is identifiable.
 
-This repository contains the custom analysis code for the FedMEGA manuscript.
-FedMEGA is a federated mixed-model GWAS framework with two trait-specific
-modules:
+## Data and previous versions
 
-- FedBMM for binary phenotypes.
-- FedLMM for continuous phenotypes.
+Participant-level genotypes and phenotypes are excluded. Access requires [UK Biobank approval](https://www.ukbiobank.ac.uk/). See the [input contract](manuscript/README.md#input-contract) for authorized data.
 
-The code is provided as a manuscript code archive for GitHub/Zenodo deposition,
-not as a CRAN-style R package. It contains the core R/C++ implementation and
-simulation scripts used to run the three-client federated analyses described in
-the manuscript.
-
-## Repository contents
-
-```text
-code/
-  R/       Core R functions for FedBMM, FedLMM, null-model fitting, and score tests.
-  cpp/     Rcpp/C++ source files used by the core algorithms.
-
-scripts/
-  simulation/
-    run_binary_simulation.R
-    run_continuous_simulation.R
-    three_site_usage_template.R
-  figures/
-    Figure-generation scripts, when available.
-
-environment/
-  dependency_versions.tsv
-
-README.md
-LICENSE
-```
-
-## Scope
-
-The public code implements the three-client horizontal federated setting used in
-the manuscript, with logical clients named `N`, `M`, and `S`. Extending the code
-to an arbitrary number of participating sites requires adapting the aggregation
-steps in the R scripts.
-
-The repository does not include protected genotype, phenotype, or UK Biobank
-individual-level data. Users must supply their own site-specific phenotype,
-covariate, genotype, and SNP-list files.
-
-## Inputs expected by the simulation scripts
-
-The simulation scripts assume three local clients. Phenotype files should contain
-one phenotype column and user-specified covariate columns. In the manuscript
-simulation setting, the covariates were sex and five genetic principal
-components; this is an analysis choice rather than an algorithmic restriction.
-
-The example file names used by the 15w/20w scripts are:
-
-```text
-Binary phenotype files:
-  inputN.txt
-  inputM.txt
-  inputS.txt
-
-Continuous phenotype files:
-  inputN_q.txt
-  inputM_q.txt
-  inputS_q.txt
-
-Genotype BED files:
-  sampleN.bed
-  sampleM.bed
-  sampleS.bed
-
-SNP list:
-  snp.txt
-```
-
-These file names can be modified directly in the scripts for other simulation
-settings.
-
-## Running the simulation scripts
-
-The scripts are intended to be run from a working directory containing the
-required phenotype, genotype, SNP-list, and C++ source files. For example:
-
-```r
-source("scripts/simulation/run_binary_simulation.R")
-source("scripts/simulation/run_continuous_simulation.R")
-```
-
-Because the original analyses were based on protected UK Biobank-derived
-genotypes, this repository does not provide runnable toy genotype data.
-
-## Main dependencies
-
-The analyses used R together with `data.table`, `Rcpp`, `RcppArmadillo`,
-`BEDMatrix`, `SAIGE`, `pryr`, `psych`, `missMethods`, and base R statistical
-functions. A dependency summary is provided in
-`environment/dependency_versions.tsv`.
-
-## Code availability statement
-
-Custom code used to implement FedMEGA, including the core FedLMM and FedBMM
-algorithms, federated null-model fitting, federated score testing,
-GRAMMAR-Gamma approximation, and simulation scripts, is available in this
-repository and will be archived with a permanent Zenodo DOI. Protected
-individual-level UK Biobank genotype and phenotype data are not distributed and
-can be accessed only through the UK Biobank application process.
+The original [code](code), [scripts](scripts) and [environment](environment) directories preserve earlier FedBMM and FedLMM analyses. Use the **manuscript** directory for the v1.0.0 analysis and tests.
