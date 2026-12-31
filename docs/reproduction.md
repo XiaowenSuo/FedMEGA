@@ -25,6 +25,18 @@ The [shared generator](../simulations/synthetic.R) creates 900 independent synth
 
 The suite uses temporary directories. The numerical tests check implementations against their stated references. The simulated GCTA-format records test the comparison code only.
 
+### Site-count check
+
+From the repository root, run the following command on the main branch. This standalone check was added after the v1.1.0 release and uses its unchanged R kernels.
+
+~~~sh
+Rscript --vanilla tests/test_site_count.R
+~~~
+
+An optional output filename saves the twelve rows as a tab-separated table. The test uses one synthetic dataset with 6,000 participants and 128 markers. The same rows, outcomes and covariates are partitioned across 2, 3, 4, 5, 10 and 20 sites. The equal design assigns equal numbers of participants. The unequal design uses weights 1 through J with rounded cumulative boundaries.
+
+For each trait, the reference is the equal three-site partition. The test compares each masked scan with that reference and requires absolute differences below 1e-6 for the binary working variance and both sets of P values. The reference row compares with itself. The study scripts retain their original three-site input layouts. To change J, follow the named-list construction in [the test](../tests/test_site_count.R). These are single-host numerical checks, not measurements of network scalability or dropout recovery.
+
 ## 2. Shared input contract
 
 Source [R/load.R](../R/load.R) to load the functions. Follow [examples/demo.R](../examples/demo.R) for a complete in-memory run. Supply disjoint sites in the same named order for every input. Within a site, match rows by participant. Use a full-rank design with an intercept first, finite covariates and a binary 0/1 or quantitative response. Align genotypes by chromosome, position, identifier and ordered alleles. Use complete 0/1/2 dosages and at least 30 usable markers for binary calibration. Check the binary status column before interpreting a scan.

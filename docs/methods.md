@@ -1,5 +1,11 @@
 # Statistical methods and information flow
 
+## Site count and session membership
+
+The number of sites $J$ is an input to the core analysis. The sums below run over $j=1,\ldots,J$ with $J\geq 2$. The primary experiments used $J=3$. The first site in the ordered list receives the binary projection sums. A fixed roster means that the same named sites contribute throughout one aggregation session. Each new roster requires a new session.
+
+There are $J(J-1)/2$ site pairs. At fixed scale $F$, the rounding bound per decoded scalar is $J/(2F)$. Both the range check and the required masking work depend on the roster size. The synthetic site-count check measures numerical agreement only. It does not establish a maximum deployment size, communication cost or confidentiality for any given roster.
+
 ## Common adjustment
 
 For site $j$, let $X_j$ include the intercept, $G_j$ contain a block of effect allele dosages and $A_j$ be a diagonal matrix of positive weights. The implementation sums local cross-products and solves once per block.
