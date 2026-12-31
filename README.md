@@ -2,36 +2,44 @@
 
 **Federated genome-wide association testing for binary and quantitative traits**
 
-[Analysis guide](manuscript/README.md) · [Synthetic example](manuscript/demo.R) · [Release notes](CHANGELOG.md) · [License](LICENSE)
+[Reproduction guide](docs/reproduction.md) · [Methods](docs/methods.md) · [Environment](environment/README.md) · [Citation](CITATION.cff) · [Release history](CHANGELOG.md)
 
-FedMEGA estimates a common covariate adjustment from site-level cross-products. The manuscript implementation emulates three sites in one process. It uses an identity working relationship matrix and masks selected sums during association testing.
+FedMEGA combines site-level cross-products to estimate one covariate adjustment across cohorts. This repository accompanies *FedMEGA for federated association testing of binary and quantitative traits*. It includes a logistic mixed working model for binary traits, a least-squares analysis for quantitative traits and numerical checks of masked aggregation.
 
-## Run the synthetic example
+## Quick start
 
-Install R and the R package **openssl**. In a terminal at the repository root, run
+Run the following commands with Git and R installed. The example creates its own genotypes and outcomes. No UK Biobank files, GCTA installation or C++ compiler are needed for the R tests.
 
 ~~~sh
-cd manuscript
-Rscript --vanilla demo.R
-Rscript --vanilla check.R
+git clone --branch v1.1.0 --depth 1 https://github.com/XiaowenSuo/FedMEGA.git
+cd FedMEGA
+Rscript --vanilla -e "install.packages('openssl', repos='https://cloud.r-project.org')"
+Rscript --vanilla examples/demo.R
+Rscript --vanilla tests/run.R
 ~~~
 
-The example generates 480 synthetic participants and 73 variants. It compares masked binary P values with plaintext calculations and quantitative results with pooled linear regression. The full check ends with **PASS all checks**. No UK Biobank data or compiler is needed for these R checks.
+If you downloaded the source archive, open a terminal in the extracted repository root and start at the R commands. Skip installation if the R package **openssl** is available.
 
-## Manuscript code
+The [example](examples/demo.R) generates 480 participants at three sites and tests 73 variants. It compares binary P values against the plaintext calculation and quantitative estimates, standard errors, t statistics and P values against pooled R linear regression. Both maximum absolute differences must be below 0.000001. The test suite ends with **PASS 7 checks**.
 
-| Analysis | Start here |
-| --- | --- |
-| Binary logistic mixed working model | [Safeguarded variance update](manuscript/step2.R) and [association test](manuscript/step3_common.R) |
-| Quantitative traits | [Least squares with a shared projection](manuscript/fit.R) and [BMI workflow](manuscript/bmi/ukb.R) |
-| Pairwise masking | [Aggregation](manuscript/aggregation.R) and [contribution counts](manuscript/test_counts.R) |
-| Global-null calibration | [Generate phenotypes and scan](manuscript/null.R) and [summarize results](manuscript/report.R) |
-| Optional C++ acceleration | [Kernels](manuscript/Rcpp) and [installation notes](manuscript/README.md#optional-compiled-path) |
+## Find an analysis
 
-The host has access to inputs, mask keys and plaintext binary null-model sums. This implementation evaluates statistical and numerical behavior on one host. It does not provide isolation between institutions or model off-diagonal kinship. With one quantitative observation per participant and identity covariance, only the total variance is identifiable.
+| Question | Implementation | Inputs |
+| --- | --- | --- |
+| How does the binary variance update handle zero? | [Null fit](R/binary_null.R) · [Boundary tests](tests/test_boundary.R) | Synthetic |
+| How are the masked sums used? | [Aggregation](R/aggregation.R) · [Contribution counts](tests/test_counts.R) | Synthetic |
+| How do I run a scan with causal variants? | [Binary](simulations/binary/run.R) · [Quantitative](simulations/continuous/run.R) | Synthetic examples |
+| How was global-null calibration measured? | [Scan](simulations/global_null/run.R) · [Report](simulations/global_null/report.R) | [Small synthetic test](tests/test_global_null.R) or authorized panels |
+| How were UK Biobank results compared? | [Smoking](applications/smoking.R) · [GCTA comparison](applications/compare_smoking.R) · [BMI](applications/bmi.R) | Authorized files |
 
-## Data and previous versions
+Read the [reproduction guide](docs/reproduction.md) for commands, input schemas, expected outputs and the limits of each experiment. Shared R functions are loaded by [R/load.R](R/load.R). Optional compiled kernels live in [src](src).
 
-Participant-level genotypes and phenotypes are excluded. Access requires [UK Biobank approval](https://www.ukbiobank.ac.uk/). See the [input contract](manuscript/README.md#input-contract) for authorized data.
+## Scope and data access
 
-The original [code](code), [scripts](scripts) and [environment](environment) directories preserve earlier FedBMM and FedLMM analyses. Use the **manuscript** directory for the v1.0.0 analysis and tests.
+The implementation emulates three sites on one host. The host can inspect participant inputs, mask keys and plaintext binary null-model sums. The identity working relationship matrix does not model off-diagonal kinship. The [methods note](docs/methods.md) describes what these choices imply.
+
+Access to participant-level data requires [UK Biobank approval](https://www.ukbiobank.ac.uk/). The repository excludes participant records and study-specific GCTA results. Keep data and outputs outside the checkout.
+
+## Citation and license
+
+Cite the software version used for your analysis via [CITATION.cff](CITATION.cff). This repository is licensed under [GPL-3.0-only](LICENSE).

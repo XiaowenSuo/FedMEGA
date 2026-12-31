@@ -1,0 +1,5 @@
+source("simulations/synthetic.R")
+panel <- simulate_panel()
+clients <- Map(function(x,g,y) list(x=x,g=g,y=y), panel$X, panel$G, panel$continuous)
+result <- fm_fit_quantitative(clients, masked=TRUE)
+print(summarize_scan(result$logP, panel$causal))

@@ -39,3 +39,27 @@ causalsnp*.txt
 .Rproj.user/
 .vscode/
 .idea/
+
+# Research inputs, local outputs and build caches
+*.fastGWA*
+*.tsv
+*.csv
+*.rds
+*.RDS
+*.Rout
+*.pdf
+*.png
+*.zip
+*.tmp
+*.pem
+*.key
+.Renviron
+.Rprofile
+.env
+.env.*
+data/
+results/
+runs/
+report/
+cache/
+tmp/

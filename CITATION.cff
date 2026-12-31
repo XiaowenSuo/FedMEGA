@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the version of FedMEGA used for your analysis."
+type: software
+title: "FedMEGA for federated association testing of binary and quantitative traits"
+authors:
+  - family-names: Suo
+    given-names: Xiaowen
+  - family-names: Zhao
+    given-names: Yanyan
+  - family-names: Xue
+    given-names: Fuzhong
+version: "1.1.0"
+repository-code: "https://github.com/XiaowenSuo/FedMEGA"
+url: "https://github.com/XiaowenSuo/FedMEGA/releases/tag/v1.1.0"
+license: GPL-3.0-only
+keywords:
+  - genome-wide association studies
+  - federated analysis
+  - statistical genetics

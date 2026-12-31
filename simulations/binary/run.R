@@ -1,0 +1,8 @@
+source("simulations/synthetic.R")
+panel <- simulate_panel()
+model <- fm_fit_binary_null(panel$X, panel$binary, backend="R")
+stopifnot(model$converged)
+result <- fm_step3_masked(model, panel$G)
+stopifnot(all(result$status=="OK"))
+logP <- -pchisq(result$T^2/result$var, 1, lower.tail=FALSE, log.p=TRUE)/log(10)
+print(summarize_scan(logP, panel$causal))

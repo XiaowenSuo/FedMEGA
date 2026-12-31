@@ -1,0 +1,25 @@
+name: Synthetic R checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install R dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y r-base r-base-dev r-cran-openssl r-cran-rcpp r-cran-rcpparmadillo r-cran-rcppparallel
+      - name: Run synthetic tests
+        run: Rscript --vanilla tests/run.R
+      - name: Compare compiled kernels against reference results
+        run: Rscript --vanilla examples/demo.R --cpp
